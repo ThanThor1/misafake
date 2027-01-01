@@ -1,0 +1,58 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Inter Variable', 'Segoe UI', system-ui, sans-serif;
+  --color-brand-50: #eaf7f1;
+  --color-brand-100: #d0ecdf;
+  --color-brand-200: #a3dac1;
+  --color-brand-400: #35ad7f;
+  --color-brand-500: #129467;
+  --color-brand-600: #0b7f57;
+  --color-brand-700: #086646;
+  --color-brand-800: #075138;
+  --color-nen: #eff2f5;
+  --color-vien: #dfe4ea;
+  --color-chu: #1c2733;
+  --color-mo: #64717f;
+  --color-thu: #0a7a52;
+  --color-chi: #c2410c;
+  --color-am: #c81e1e;
+  --text-2xs: 11px;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 14px;
+}
+
+@layer base {
+  html, body, #root { height: 100%; }
+  body { @apply bg-nen text-chu text-sm antialiased; font-feature-settings: 'cv05' 0; }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--color-brand-400); outline-offset: 1px; }
+  input:focus-visible, textarea:focus-visible, select:focus-visible { outline: none; }
+  input::placeholder, textarea::placeholder { color: #9aa5b1; }
+  * { scrollbar-width: thin; scrollbar-color: #c3cad3 transparent; }
+}
+
+@layer components {
+  /* Ô nhập liệu chuẩn. Dùng class "o-nhap"; trong bảng nhập trên dòng dùng thêm "o-luoi". */
+  .o-nhap { @apply h-8 w-full rounded border border-[#c5cdd6] bg-white px-2 text-sm text-chu transition-colors; }
+  .o-nhap:hover:not(:disabled):not([readonly]) { @apply border-[#98a4b1]; }
+  .o-nhap:focus { @apply border-brand-500 ring-2 ring-brand-100; }
+  .o-nhap:disabled, .o-nhap[readonly] { @apply bg-[#f4f6f8] text-[#465361] border-vien; }
+  .o-nhap[aria-invalid='true'] { @apply border-am ring-2 ring-red-100; }
+  .o-luoi { @apply rounded-none border-transparent bg-transparent; }
+  .o-luoi:hover:not(:disabled):not([readonly]) { @apply border-[#c5cdd6] bg-white; }
+  .o-luoi:focus { @apply bg-white border-brand-500 ring-1; }
+  .o-luoi:disabled, .o-luoi[readonly] { @apply bg-transparent border-transparent text-chu; }
+  .khoi { @apply rounded-md border border-vien bg-white; }
+  .so { font-variant-numeric: tabular-nums; }
+}
+
+@keyframes hien { from { opacity: 0; transform: translateY(4px); } }
+.hien { animation: hien 120ms ease-out; }
+@media (prefers-reduced-motion: reduce) { *, .hien { animation: none !important; transition: none !important; } }
+
+/* Windows luôn chiếm chỗ cho thanh cuộn: làm mảnh lại, và khối chỉ cuộn ngang thì không hiện thêm thanh dọc */
+* { scrollbar-width: thin; scrollbar-color: #c3ccd5 transparent; }
+.overflow-x-auto { overflow-y: hidden; }

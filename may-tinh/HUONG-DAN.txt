@@ -1,0 +1,296 @@
+﻿SỔ GỌN - HƯỚNG DẪN SỬ DỤNG
+Bản 1.2.1, dùng cho Windows 10 hoặc 11 (64-bit). Không cần mạng.
+
+
+MỤC LỤC (bấm Ctrl+F rồi gõ tên mục để đến nhanh)
+
+   Bắt đầu              1. Cài đặt
+                        2. Bốn việc làm trước khi nhập chứng từ
+
+   Việc hằng ngày       3. Cách nhập nhanh
+                        4. Bán hàng
+                        5. Mua hàng
+                        6. Thu tiền, chi tiền
+                        7. Tiền ứng trước
+                        8. Công nợ
+                        9. Xem sổ, tìm kiếm, xuất Excel
+                       10. Sửa, xóa chứng từ
+
+   Cuối tháng, dữ liệu 11. Kiểm tra và khóa sổ
+                       12. Sao lưu
+                       13. Chuyển sang máy khác
+                       14. Quên mật khẩu
+
+   Tra cứu             15. Khi gặp trục trặc
+                       16. Phím tắt
+                       17. Những việc phần mềm không làm
+
+
+========================================================================
+BẮT ĐẦU
+========================================================================
+
+1. CÀI ĐẶT (làm một lần)
+
+   - Bấm đúp file SoGon-CaiDat-1.2.1.exe.
+   - Nếu Windows hiện bảng xanh "Windows protected your PC": bấm "More info", rồi bấm
+     "Run anyway". Bảng này hiện vì phần mềm chưa có chữ ký số.
+   - Đợi vài giây, phần mềm tự mở. Lần sau bấm biểu tượng "Sổ Gọn" ngoài màn hình.
+   - Lần đầu sẽ hỏi tạo tài khoản: nhập email và mật khẩu (ít nhất 8 ký tự). Email chỉ để
+     đăng nhập trên máy này. Hãy ghi lại mật khẩu.
+
+   Phần mềm hiện bằng Chrome, Edge, Cốc Cốc hoặc Brave có sẵn trong máy.
+   Khi có bản mới: đóng Sổ Gọn, bấm đúp file cài mới. Sổ cũ vẫn còn nguyên.
+
+
+2. BỐN VIỆC LÀM TRƯỚC KHI NHẬP CHỨNG TỪ
+
+   Tất cả nằm trong Thiết lập (menu bên trái, mục cuối).
+
+   a) Thông tin công ty
+      Tên, mã số thuế, địa chỉ. Các thông tin này hiện trên file Excel và biên bản đối chiếu.
+
+   b) Mặc định chứng từ
+      Phần mềm hạch toán sẵn theo Thông tư 133: bán hàng 5111 và 33311, mua hàng 156 và 1331,
+      chi phí 6422. Công ty dùng khác thì sửa ở đây. Ở đây cũng có số ngày nợ mặc định
+      (30 ngày) và mức nhắc khi trả tiền mặt (5.000.000 đồng).
+
+   c) Tài khoản ngân hàng (chỉ cần khi công ty có từ hai tài khoản)
+      Vào Danh mục tài khoản, đưa chuột vào dòng 1121, bấm nút ba chấm "...", chọn
+      "Thêm tài khoản con". Ví dụ 1121VCB, 1121BIDV.
+      Sau đó vào Mặc định chứng từ, đổi ô "Tiền gửi ngân hàng" sang tài khoản hay dùng nhất.
+
+   d) Số dư đầu kỳ
+      - Ngày bắt đầu ghi sổ: không lập được chứng từ trước ngày này.
+      - Số dư tiền mặt, tiền gửi tính đến cuối ngày hôm trước.
+      - Công nợ của từng khách hàng, nhà cung cấp: nhập một số tổng vào cột "còn nợ" hoặc
+        "ứng trước", kèm hạn thanh toán nếu có.
+      Nhập xong bấm Cất.
+
+
+========================================================================
+VIỆC HẰNG NGÀY
+========================================================================
+
+3. CÁCH NHẬP NHANH
+
+   - Bấm Cất là vào sổ ngay, không có bước Ghi sổ hay Bỏ ghi.
+        Cất            lưu, vẫn ở lại chứng từ
+        Cất và Thêm    lưu rồi mở chứng từ mới
+        Cất và Đóng    lưu rồi về danh sách (bấm mũi tên cạnh nút Cất và Thêm)
+        Hoãn           bỏ phần đang sửa, quay về bản đã cất
+   - Bấm Enter để sang ô kế tiếp. Đang ở ô cuối của bảng thì Enter thêm dòng mới.
+   - Ngày gõ tắt được: 5 là ngày 5 tháng này, 5/3 là 05/03 năm nay, 050326 là 05/03/2026.
+   - Ô chọn khách hàng, nhà cung cấp, tài khoản: gõ không dấu vẫn tìm ra.
+   - Chưa có khách hàng trong danh mục: bấm dấu + ngay trong ô chọn (phím F9) để thêm.
+   - Muốn xem hoặc sửa TK Nợ, TK Có: bật "Hiển thị tài khoản" ở góc dưới bên trái.
+
+   Ở màn danh sách:
+   - Bấm một dòng để xem hạch toán trong khung Chi tiết bên dưới.
+   - Bấm đúp để mở chứng từ. Nút ba chấm "..." cuối dòng có Sửa, Nhân bản, Xóa.
+
+
+4. BÁN HÀNG
+
+   Xuất hóa đơn điện tử ở phần mềm hóa đơn của công ty trước, rồi nhập lại vào đây để ghi sổ.
+
+   a) Vào Bán hàng, bấm "Thêm hóa đơn bán".
+   b) Chọn cách thanh toán ở góc trên bên trái:
+        Chưa thanh toán          ghi vào công nợ khách hàng
+        Thu ngay tiền mặt        tự ghi vào sổ quỹ
+        Thu ngay chuyển khoản    tự ghi vào sổ tiền gửi
+      Đã chọn "Thu ngay" thì KHÔNG lập thêm phiếu thu, nếu không tiền bị ghi hai lần.
+   c) Chọn khách hàng, nhập ký hiệu, số hóa đơn và ngày.
+   d) Nhập từng dòng: tên hàng, số lượng, đơn giá, % thuế GTGT. Hàng không chịu thuế thì gõ
+      chữ k ở ô % thuế.
+   e) Bấm Cất.
+
+   - Thành tiền và tiền thuế tự tính. Lệch vài đồng so với hóa đơn gốc thì gõ đè số đúng.
+   - Chiết khấu: thêm một dòng, gõ Thành tiền là số âm.
+
+
+5. MUA HÀNG
+
+   Vào Mua hàng, bấm "Thêm hóa đơn mua", rồi làm như bán hàng. Cần để ý thêm:
+
+   - Dòng hàng mặc định ghi vào TK 156. Hóa đơn dịch vụ, văn phòng phẩm, điện, nước... thì bật
+     "Hiển thị tài khoản" và đổi cột "TK hàng/chi phí", ví dụ thành 6422.
+   - Trùng mã số thuế, ký hiệu và số với hóa đơn đã nhập: phần mềm nhắc trước khi cất.
+   - Hóa đơn lớn mà trả tiền mặt: phần mềm nhắc về điều kiện khấu trừ thuế, vẫn cất được.
+
+
+6. THU TIỀN, CHI TIỀN
+
+   Vào Tiền mặt hoặc Tiền gửi, bấm mũi tên cạnh nút "Thu tiền" hoặc "Chi tiền" rồi chọn loại.
+
+   Việc cần làm                             Chọn
+   ---------------------------------------  ------------------------------------------
+   Khách trả tiền hóa đơn                   Thu tiền  > Thu tiền khách hàng theo hóa đơn
+   Khách đặt cọc, trả trước                 Thu tiền  > Khách hàng ứng trước
+   Trả tiền hóa đơn mua                     Chi tiền  > Trả nhà cung cấp theo hóa đơn
+   Đặt cọc cho nhà cung cấp                 Chi tiền  > Ứng trước cho nhà cung cấp
+   Chi phí trả ngay, phí ngân hàng          Chi tiền  > Chi phí
+   Lãi tiền gửi                             Thu tiền  > Thu khác, đổi TK Có thành 515
+   Trả lương, nộp thuế, nộp bảo hiểm        Chi tiền  > Chi khác, đổi TK Nợ cho đúng
+   Rút tiền ngân hàng về quỹ                Tiền mặt  > Thu tiền > Rút tiền gửi về quỹ
+   Nộp tiền mặt vào ngân hàng               Tiền mặt  > Chi tiền > Nộp tiền vào ngân hàng
+
+   Thu, trả theo hóa đơn:
+   a) Chọn khách hàng hoặc nhà cung cấp, các hóa đơn còn nợ hiện ra.
+   b) Tích hóa đơn được thanh toán. Trả một phần thì sửa số ở cột "Thu lần này".
+      Một khoản trả cho nhiều hóa đơn: gõ tổng số tiền rồi bấm "Tự phân bổ".
+   c) Bấm Cất. Tiền thừa tự ghi thành tiền ứng trước.
+   Cách nhanh hơn: mở hóa đơn, bấm "Thu tiền" (hoặc "Trả tiền") ở thanh dưới.
+
+   Rút tiền về quỹ, nộp tiền vào ngân hàng: chỉ lập MỘT phiếu, phần mềm tự ghi cả hai sổ.
+
+   Chi phí có hóa đơn GTGT: bấm "Thêm dòng thuế GTGT" để tách tiền thuế vào TK 1331.
+
+   Nhiều tài khoản ngân hàng: bật "Hiển thị tài khoản" rồi chọn đúng tài khoản 112 trên phiếu.
+
+
+7. TIỀN ỨNG TRƯỚC
+
+   - Hóa đơn mới: chọn khách đang có tiền ứng trước thì hiện sẵn ô "Trừ vào hóa đơn này".
+     Không muốn trừ thì bỏ tích, hoặc sửa số tiền trừ.
+   - Hóa đơn đã nhập từ trước: vào Công nợ, mở khách đó, bấm "Đối trừ ứng trước".
+   - Trừ nhầm: vào Công nợ, mở khách đó, thẻ "Lịch sử thanh toán", bấm nút "Bỏ đối trừ" ở
+     cuối dòng tiền.
+
+
+8. CÔNG NỢ
+
+   Công nợ tự tính từ hóa đơn và phiếu thu chi, không nhập tay.
+
+   - Phải thu khách hàng, Phải trả nhà cung cấp: chọn thẻ phía trên.
+   - Bấm "Tuổi nợ" để xem nợ quá hạn 1-30, 31-60, 61-90, trên 90 ngày.
+   - Bấm tên khách hàng để xem từng hóa đơn, lịch sử thanh toán và sổ chi tiết.
+   - Đối chiếu công nợ: mở khách hàng, chọn kỳ, bấm "Biên bản đối chiếu". Phần mềm xuất file
+     Excel để in và ký.
+   - Khoản quá hạn và sắp đến hạn hiện ở màn Tổng quan.
+
+
+9. XEM SỔ, TÌM KIẾM, XUẤT EXCEL
+
+   - Sổ quỹ: Tiền mặt, thẻ "Sổ quỹ". Sổ ngân hàng: Tiền gửi, thẻ "Sổ tiền gửi".
+   - Bảng kê hóa đơn: Bán hàng hoặc Mua hàng, bấm "Xuất Excel".
+   - Danh sách mặc định chỉ hiện THÁNG NÀY. Muốn xem chứng từ cũ thì đổi ô kỳ ở thanh trên.
+   - Ô tìm ở trên cùng tìm số chứng từ, số hóa đơn, khách hàng trong toàn bộ sổ.
+   - File Excel nằm trong thư mục Downloads (Tải xuống).
+
+
+10. SỬA, XÓA CHỨNG TỪ
+
+   - Sửa: mở chứng từ, bấm Sửa, sửa xong bấm Cất.
+   - Xóa: mở chứng từ, bấm Xóa. Chứng từ đã xóa không lấy lại được.
+   - Hóa đơn đã thu hoặc trả tiền thì chưa xóa được. Xóa phiếu thu, phiếu chi đó trước, hoặc
+     bỏ đối trừ nếu tiền đến từ khoản ứng trước.
+   - Ai sửa gì, lúc nào: xem Thiết lập, mục Nhật ký.
+
+
+========================================================================
+CUỐI THÁNG VÀ GIỮ DỮ LIỆU
+========================================================================
+
+11. KIỂM TRA VÀ KHÓA SỔ
+
+   a) Đối chiếu tồn quỹ với tiền thực tế, số dư tiền gửi với sao kê ngân hàng.
+   b) Thiết lập > Sao lưu, phục hồi > "Kiểm tra ngay": phải báo "Số liệu khớp".
+   c) Thiết lập > Khóa sổ: chọn ngày cuối tháng, bấm "Khóa sổ". Chứng từ từ ngày đó trở về
+      trước không thêm, sửa, xóa được nữa.
+   Cần sửa lại thì vào đúng mục này bấm "Mở khóa", sửa xong nhớ khóa lại.
+
+
+12. SAO LƯU (quan trọng)
+
+   Phần mềm tự sao lưu sau khi nhập liệu và mỗi khi đóng, giữ 60 ngày gần nhất, tại:
+      Documents \ Sổ Gọn \ Sao lưu tự động
+
+   MỖI TUẦN hãy chép thư mục này sang USB hoặc Google Drive. Máy hỏng mà không có bản chép
+   ra ngoài thì mất sổ. File sao lưu chứa toàn bộ số liệu và không có mật khẩu, hãy giữ kỹ.
+
+   Lấy lại dữ liệu cũ:
+   a) Thiết lập > Sao lưu, phục hồi > "Chọn file sao lưu".
+   b) Xem đúng tên công ty và ngày sao lưu, gõ PHUC HOI rồi bấm "Phục hồi".
+   Dữ liệu trong file sẽ THAY TOÀN BỘ dữ liệu đang có. Phần mềm tự cất một bản hiện tại trước.
+
+
+13. CHUYỂN SANG MÁY KHÁC
+
+   - Máy cũ: Thiết lập > Sao lưu, phục hồi > "Tải file sao lưu". File nằm trong thư mục
+     Downloads (Tải xuống), chép nó sang máy mới.
+   - Máy mới: cài phần mềm, tạo tài khoản, rồi phục hồi từ file đó như mục 12.
+   Từ đó chỉ nhập trên máy mới. Hai máy không tự gộp số liệu với nhau.
+
+
+14. QUÊN MẬT KHẨU (dữ liệu sổ không mất)
+
+   - Đóng Sổ Gọn, đợi khoảng 10 giây.
+   - Bấm phím Windows + R, gõ  %APPDATA%\SoGon  rồi Enter.
+   - Xóa đúng một file tên  tai-khoan  (hoặc tai-khoan.json). Không xóa gì khác, nhất là
+     thư mục "so".
+   - Mở lại Sổ Gọn và tạo mật khẩu mới.
+   Ai mở được máy tính này cũng làm được như vậy, nên hãy đặt mật khẩu cho Windows.
+
+
+========================================================================
+TRA CỨU
+========================================================================
+
+15. KHI GẶP TRỤC TRẶC
+
+   Không thấy chứng từ vừa nhập
+      Danh sách đang xem kỳ khác. Đổi ô kỳ ở thanh trên, hoặc tìm bằng ô tìm trên cùng.
+
+   Báo quỹ hoặc tiền gửi bị âm
+      Thường do thiếu phiếu thu, sai ngày, hoặc chưa nhập số dư đầu kỳ. Dòng báo có ghi rõ
+      ngày và số chứng từ làm âm.
+
+   "Sớm hơn ngày bắt đầu ghi sổ"
+      Kiểm tra lại ngày, hoặc đổi ngày ở Thiết lập > Số dư đầu kỳ.
+
+   "Sổ đã khóa đến hết ngày..."
+      Xem mục 11.
+
+   "Không thể xóa hóa đơn..."
+      Xem mục 10.
+
+   Không xóa được khách hàng, nhà cung cấp
+      Đối tượng đã có chứng từ thì chọn "Ngừng theo dõi" để ẩn đi.
+
+   "Không mở được sổ kế toán"
+      Bấm "Khôi phục từ bản sao lưu" ngay trên màn hình đó.
+
+   Phần mềm không mở, hoặc báo lỗi lạ
+      Đóng Sổ Gọn, đợi 10 giây rồi mở lại. Vẫn lỗi thì gửi file  %APPDATA%\SoGon\loi.txt
+      cho người cài đặt (mở bằng phím Windows + R như mục 14).
+
+   Cần tránh: không tự sửa, xóa hay chép đè thư mục  %APPDATA%\SoGon\so  vì sổ nằm trong đó.
+   Gỡ phần mềm không làm mất sổ, cài lại là thấy dữ liệu cũ.
+
+
+16. PHÍM TẮT (bấm Ctrl và dấu ? để xem ngay trong phần mềm)
+
+   Khi nhập chứng từ                          Khi xem chứng từ
+   Ctrl+S         Cất                         Ctrl+1         Thêm mới cùng loại
+   Ctrl+Shift+S   Cất và Thêm                 Ctrl+E         Sửa
+   Ctrl+Q         Cất và Đóng                 Ctrl+D         Xóa
+   Ctrl+U         Hoãn                        Ctrl+Shift+C   Nhân bản
+   Enter          Sang ô kế tiếp              Alt+B          Chứng từ trước
+   Ctrl+Insert    Thêm dòng                   Alt+N          Chứng từ sau
+   Ctrl+Delete    Xóa dòng đang đứng
+   F3             Chọn khách hàng, NCC        Ở màn danh sách
+   F9             Thêm nhanh khách, NCC       Ctrl+1         Thêm mới, Thu tiền
+   Esc            Đóng                        Ctrl+2         Chi tiền
+
+
+17. NHỮNG VIỆC PHẦN MỀM KHÔNG LÀM
+
+   - Kho, giá vốn, lương, tài sản cố định, khấu hao.
+   - Bút toán tổng hợp, kết chuyển cuối kỳ. Chỉ có hóa đơn và phiếu thu chi.
+   - Tờ khai thuế, báo cáo tài chính.
+   - Phát hành hóa đơn điện tử.
+   - In phiếu thu, phiếu chi. Hiện chỉ xuất được danh sách và sổ ra Excel.
+   - Ngoại tệ: chỉ ghi sổ bằng đồng Việt Nam.
+
+   Sổ chỉ nằm trên máy này, không gửi lên mạng.

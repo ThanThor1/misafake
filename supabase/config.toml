@@ -1,0 +1,23 @@
+# Dùng khi làm việc với Supabase CLI (supabase start / supabase db push). Bản Docker Compose không cần file này.
+project_id = "so-gon"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 17
+
+[auth]
+enabled = true
+site_url = "http://localhost:5173"
+enable_signup = false
+enable_anonymous_sign_ins = false
+minimum_password_length = 8
+
+[auth.email]
+enable_signup = false
+enable_confirmations = false

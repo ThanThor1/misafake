@@ -1,0 +1,115 @@
+# Sổ Gọn - chạy trọn bộ trên một máy: Postgres + Supabase Auth + PostgREST + giao diện web.
+# Người dùng chỉ cần chạy khoi-dong.bat (Windows) hoặc ./khoi-dong.sh (macOS, Linux).
+name: ${TEN_BO:-so-gon}
+
+x-log: &log
+  driver: json-file
+  options: { max-size: 5m, max-file: '3' }
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    logging: *log
+    environment:
+      POSTGRES_DB: sogon
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Chưa có file .env, hãy chạy khoi-dong}
+    volumes:
+      - db-data:/var/lib/postgresql/data     # TOÀN BỘ dữ liệu kế toán nằm ở đây
+      - ./docker/db:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U postgres -d sogon']
+      interval: 3s
+      timeout: 5s
+      retries: 40
+
+  auth:
+    image: supabase/gotrue:v2.180.0
+    restart: unless-stopped
+    logging: *log
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: 9999
+      API_EXTERNAL_URL: http://localhost:${CONG:-8686}/auth/v1
+      GOTRUE_SITE_URL: http://localhost:${CONG:-8686}
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${POSTGRES_PASSWORD}@db:5432/sogon
+      GOTRUE_DISABLE_SIGNUP: 'true'                  # tắt đăng ký tự do
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: 'true'
+      GOTRUE_EXTERNAL_ANONYMOUS_USERS_ENABLED: 'false'
+      GOTRUE_MAILER_AUTOCONFIRM: 'true'
+      GOTRUE_PASSWORD_MIN_LENGTH: 8
+      GOTRUE_JWT_SECRET: ${JWT_SECRET:?Chưa có file .env, hãy chạy khoi-dong}
+      GOTRUE_JWT_EXP: 3600
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_JWT_ADMIN_ROLES: service_role
+    healthcheck:
+      test: ['CMD', 'wget', '--no-verbose', '--tries=1', '--spider', 'http://127.0.0.1:9999/health']
+      interval: 3s
+      timeout: 5s
+      retries: 40
+
+  # Chạy một lần mỗi khi khởi động: cập nhật cấu trúc database. Cũng dùng để tạo tài khoản, đổi mật khẩu.
+  init:
+    image: postgres:17-alpine
+    restart: 'no'
+    logging: *log
+    depends_on:
+      auth: { condition: service_healthy }
+    entrypoint: ['sh', '/khoi-tao.sh']
+    environment:
+      PGHOST: db
+      PGUSER: postgres
+      PGDATABASE: sogon
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
+    volumes:
+      - ./docker/khoi-tao.sh:/khoi-tao.sh:ro
+      - ./supabase/migrations:/migrations:ro
+
+  rest:
+    image: postgrest/postgrest:v13.0.7
+    restart: unless-stopped
+    logging: *log
+    depends_on:
+      init: { condition: service_completed_successfully }
+    environment:
+      PGRST_DB_URI: postgres://authenticator:${POSTGRES_PASSWORD}@db:5432/sogon
+      PGRST_DB_SCHEMAS: public
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_JWT_SECRET: ${JWT_SECRET}
+      PGRST_OPENAPI_MODE: disabled
+
+  web:
+    build: { context: ., dockerfile: docker/Dockerfile }
+    restart: unless-stopped
+    logging: *log
+    depends_on: [auth, rest]
+    environment:
+      ANON_KEY: ${ANON_KEY}
+    ports:
+      - '${DIA_CHI:-127.0.0.1}:${CONG:-8686}:80'     # mặc định chỉ máy này mở được
+
+  # Tự sao lưu mỗi ngày vào thư mục sao-luu. File cùng định dạng với nút "Tải file sao lưu" trong Thiết lập.
+  backup:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    logging: *log
+    depends_on:
+      init: { condition: service_completed_successfully }
+    entrypoint: ['sh', '/sao-luu.sh']
+    environment:
+      PGHOST: db
+      PGUSER: postgres
+      PGDATABASE: sogon
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      GIU_LAI: ${SO_BAN_SAO_LUU:-60}
+    volumes:
+      - ./docker/sao-luu.sh:/sao-luu.sh:ro
+      - ${THU_MUC_SAO_LUU:-./sao-luu}:/sao-luu
+
+volumes:
+  db-data:
