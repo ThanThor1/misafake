@@ -1,5 +1,5 @@
 ﻿SỔ GỌN - HƯỚNG DẪN SỬ DỤNG
-Bản 1.2.1, dùng cho Windows 10 hoặc 11 (64-bit). Không cần mạng.
+Bản 1.2.2, dùng cho Windows 10 hoặc 11 (64-bit). Không cần mạng.
 
 
 MỤC LỤC (bấm Ctrl+F rồi gõ tên mục để đến nhanh)
@@ -32,7 +32,7 @@ BẮT ĐẦU
 
 1. CÀI ĐẶT (làm một lần)
 
-   - Bấm đúp file SoGon-CaiDat-1.2.1.exe.
+   - Bấm đúp file SoGon-CaiDat-1.2.2.exe.
    - Nếu Windows hiện bảng xanh "Windows protected your PC": bấm "More info", rồi bấm
      "Run anyway". Bảng này hiện vì phần mềm chưa có chữ ký số.
    - Đợi vài giây, phần mềm tự mở. Lần sau bấm biểu tượng "Sổ Gọn" ngoài màn hình.

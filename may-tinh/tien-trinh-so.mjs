@@ -13,7 +13,7 @@ parentPort.on('message', async (x) => {
     try { await mc.mo(); await so.mo(); sanSang = true; gui({ loai: 'san-sang' }) } catch (e) { await hong(e) }
   } else if (x.loai === 'yeu-cau') gui({ loai: 'tra-loi', id: x.id, kq: await mc.xuLy(x.yc) })
   else if (x.loai === 'dung-lai') {
-    try { await so.dungLaiTu(x.duong, mc.tk && { id: mc.tk.id, email: mc.tk.email }); sanSang = true; gui({ loai: 'san-sang' }) } catch (e) { await hong(e, x.duong) }
+    try { await so.dungLaiTu(x.duong, mc.tk && { id: mc.tk.id, email: mc.tk.email }); sanSang = true; gui({ loai: 'san-sang' }) } catch (e) { await hong(e, e.syscall ? undefined : x.duong) } // lỗi ổ đĩa, không phải tại bản sao lưu: vẫn cho thử lại bản đó
   } else if (x.loai === 'dong') {
     try { if (sanSang) await so.dong() } catch (e) { gui({ loai: 'loi', m: 'Đóng sổ: ' + e.stack }) }
     gui({ loai: 'da-dong' })

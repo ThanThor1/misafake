@@ -2,7 +2,7 @@
 // Không phụ thuộc Electron nên test được bằng Node.
 import { PGlite } from '@electric-sql/pglite'
 import { randomUUID } from 'node:crypto'
-import { existsSync } from 'node:fs'
+import { closeSync, existsSync } from 'node:fs'
 import { mkdir, open, readdir, readFile, rename, rm, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 
@@ -28,6 +28,15 @@ async function doiTen(tu, den) {
       await new Promise((r) => setTimeout(r, 250))
     }
   }
+}
+
+/** Sổ hỏng thì database nhúng bỏ dở mà không đóng file. Windows không cho đổi tên thư mục còn file đang mở, nên phải tự đóng. */
+function nhaFile(pg) {
+  for (const s of pg?.Module?.FS?.streams ?? []) if (Number.isInteger(s?.nfd)) { try { closeSync(s.nfd) } catch { /* đã đóng */ } s.nfd = null }
+}
+async function moDatabase(duong) {
+  const pg = new PGlite(duong)
+  try { await pg.waitReady; return pg } catch (e) { nhaFile(pg); throw e }
 }
 
 const demChungTu = (f) => (f?.data?.vouchers?.length ?? 0) + (f?.data?.invoices?.length ?? 0)
@@ -64,7 +73,7 @@ export class So {
   async mo() {
     await mkdir(this.o.thuMuc, { recursive: true })
     if (!existsSync(this.duongSo)) await this.dungMoi()
-    this.pg = await PGlite.create(this.duongSo)
+    this.pg = await moDatabase(this.duongSo)
     await this.capNhat()
     await this.dongBoDia()
   }
@@ -73,7 +82,7 @@ export class So {
   async dungMoi(napDuLieu) {
     const moi = this.duongSo + '.moi'
     await rm(moi, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 })
-    this.pg = await PGlite.create(moi)
+    this.pg = await moDatabase(moi)
     try {
       await this.pg.exec(`create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
                           grant usage on schema public to anon, authenticated, service_role;
@@ -167,7 +176,8 @@ export class So {
   /** Sổ hỏng không mở được: cất nguyên thư mục hỏng sang bên, dựng sổ mới từ file sao lưu. */
   async dungLaiTu(duongFile, nguoi) {
     const f = await docSaoLuu(duongFile), n = nguoi ?? { id: randomUUID(), email: '' }
-    try { await this.pg?.close() } catch { /* đang hỏng sẵn */ }
+    try { await Promise.race([this.pg?.close(), new Promise((r) => setTimeout(r, 5000))]) } catch { /* đang hỏng sẵn */ }
+    nhaFile(this.pg)
     await this.dungMoi(async () => {
       await this.lam(n, (tx) => tx.query('select public.claim_membership()'))
       await this.lam(n, (tx) => tx.query('select public.import_backup($1)', [f]))

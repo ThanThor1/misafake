@@ -8,7 +8,7 @@ Phần mềm **không** làm: kho, lương, tài sản cố định, tờ khai t
 
 Gửi cho người dùng hai file trong thư mục `phat-hanh`:
 
-- `SoGon-CaiDat-1.2.1.exe`: bấm đúp là cài và mở, không cần Docker, không cần mạng. Giao diện hiện bằng Chrome, Edge, Cốc Cốc hoặc Brave có sẵn trong máy.
+- `SoGon-CaiDat-1.2.2.exe`: bấm đúp là cài và mở, không cần Docker, không cần mạng. Giao diện hiện bằng Chrome, Edge, Cốc Cốc hoặc Brave có sẵn trong máy.
 - `HUONG-DAN.txt`: hướng dẫn sử dụng đầy đủ: cài đặt, nhập chứng từ, công nợ, khóa sổ, sao lưu, chuyển máy, quên mật khẩu, phím tắt. Sửa ở `may-tinh/HUONG-DAN.txt`, lúc đóng gói tự chép sang `phat-hanh`.
 
 | Dữ liệu | Nằm ở đâu |

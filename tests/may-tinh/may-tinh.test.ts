@@ -1,11 +1,14 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
-import { spawn } from 'node:child_process'
+import { execFileSync, spawn } from 'node:child_process'
 import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { MayChu } from '../../may-tinh/may-chu.mjs'
+import { giuOng, nhan } from '../../may-tinh/ong.mjs'
 import { So, timSaoLuu } from '../../may-tinh/so.mjs'
+import { docPersonal, thuMucDocuments } from '../../may-tinh/thu-muc.mjs'
 
 // Phần mềm máy tính: đi qua đúng thư viện supabase-js mà giao diện dùng, sổ ghi thật xuống đĩa.
 const goc = mkdtempSync(join(tmpdir(), 'so-gon-test-')), migrations = join(process.cwd(), 'supabase/migrations')
@@ -113,7 +116,7 @@ describe('an toàn dữ liệu', () => {
 
   it('tắt ngang ngay sau khi Cất: chứng từ đã cất không mất', async () => {
     const d = banSao('tat-ngang')
-    const ma = `import { So } from ${JSON.stringify(join(process.cwd(), 'may-tinh/so.mjs'))}
+    const ma = `import { So } from ${JSON.stringify(pathToFileURL(join(process.cwd(), 'may-tinh/so.mjs')).href)}
       const so = new So({ thuMuc: ${JSON.stringify(d)}, migrations: ${JSON.stringify(migrations)}, saoLuu: [${JSON.stringify(join(d, 'sao-luu'))}] }); await so.mo()
       const n = { id: await so.chuSo(), email: 'a@b.c' }
       for (let i = 0; i < 20; i++) await so.lam(n, (tx) => tx.query('select public.save_voucher($1)', [${JSON.stringify(phieu(1000).p)}]))
@@ -126,10 +129,13 @@ describe('an toàn dữ liệu', () => {
     expect(await rpc(sb, 'check_books')).toMatchObject({ unbalanced: 0, voucher_count: 20 })
   })
 
-  it('sổ hỏng: báo lỗi, dựng lại được từ bản sao lưu, sổ hỏng được cất riêng', async () => {
-    const d = banSao('hong')
+  it.each<[string, (so: string) => void]>([
+    ['hỏng pg_control', (so) => writeFileSync(join(so, 'global/pg_control'), 'hong')],
+    ['mất PG_VERSION', (so) => rmSync(join(so, 'PG_VERSION'))],
+  ])('sổ hỏng (%s): báo lỗi, dựng lại được từ bản sao lưu, sổ hỏng được cất riêng', async (ten, lamHong) => {
+    const d = banSao('hong ' + ten)
     const x = await vao(d); await rpc(x.sb, 'save_voucher', phieu(777_000)); const chu = await x.so.chuSo(); await dong(x.so)
-    writeFileSync(join(d, 'so/global/pg_control'), 'hong')
+    lamHong(join(d, 'so'))
     writeFileSync(join(d, 'sao-luu/tu-dong-20990101.json'), '{hong')
     const so = new So({ thuMuc: d, migrations, saoLuu: [join(d, 'sao-luu')], ghiLoi: () => {} })
     await expect(so.mo()).rejects.toBeTruthy()
@@ -161,5 +167,30 @@ describe('an toàn dữ liệu', () => {
     await so.dong()
     const cu = new So({ thuMuc: d, migrations, saoLuu: [], ghiLoi: () => {} })
     await expect(cu.mo()).rejects.toMatchObject({ banMoiHon: true }); await cu.pg!.close()
+  })
+})
+
+describe('riêng của Windows', () => {
+  it('bấm biểu tượng lần nữa: nhắn đúng một lần, nhận được lời đáp dù bên kia trả lời chậm', async () => {
+    const ong = process.platform === 'win32' ? `\\\\.\\pipe\\so-gon-test-${process.pid}` : `\0so-gon-test-${process.pid}`, da: string[] = []
+    expect(await nhan(ong, 'mo')).toBeNull()
+    const s = await giuOng(ong, async (x) => { da.push(x); await new Promise((r) => setTimeout(r, 300)); return 'ok' })
+    expect(s).toBeTruthy(); expect(await giuOng(ong, async () => '')).toBeNull()
+    expect(await nhan(ong, 'mo')).toBe('ok'); expect(da).toEqual(['mo'])
+    s!.close()
+  })
+
+  it('đọc đúng đường dẫn Documents có dấu, kể cả dấu tổ hợp', () => {
+    const hex = (x: string) => [...Buffer.from(x + '\0', 'utf16le')].map((b) => b.toString(16).padStart(2, '0')).join(',').replace(/(.{60},)/g, '$1\\\r\n  ')
+    const reg = (v: string) => `Windows Registry Editor Version 5.00\r\n\r\n[HKEY_CURRENT_USER\\X]\r\n"My Music"="C:\\\\Nhac"\r\n"Personal"=${v}\r\n"Zz"="khac"\r\n`
+    const taiLieu = 'OneDrive\\Ta\u0300i lie\u0323\u0302u'
+    expect(docPersonal(reg('hex(2):' + hex('%USERPROFILE%\\' + taiLieu)), { USERPROFILE: 'C:\\Users\\Đặng' })).toBe('C:\\Users\\Đặng\\' + taiLieu)
+    expect(docPersonal(reg('"D:\\\\Tài liệu"'))).toBe('D:\\Tài liệu')
+    expect(docPersonal('')).toBeNull()
+  })
+
+  it.runIf(process.platform === 'win32')('thư mục Documents trùng với chỗ Windows báo', async () => {
+    const that = Buffer.from(execFileSync('powershell.exe', ['-NoProfile', '-Command', "[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes([Environment]::GetFolderPath('MyDocuments')))"], { encoding: 'utf8' }), 'base64').toString('utf8')
+    expect((await thuMucDocuments()).toLowerCase()).toBe(that.toLowerCase())
   })
 })

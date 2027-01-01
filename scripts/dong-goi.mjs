@@ -45,11 +45,14 @@ writeFileSync(join(tam, 'SoGon.exe'), byte)
 
 // 4. Trình cài đặt
 const thamSo = (g) => ['-V2', '-INPUTCHARSET', 'UTF8', `-DPHIEN_BAN=${version}`, `${g}/may-tinh/cai-dat.nsi`]
-if (spawnSync('makensis', ['-VERSION']).status === 0) execFileSync('makensis', thamSo(goc), { stdio: 'inherit' })
+// Trình cài NSIS trên Windows không tự thêm vào PATH nên tìm thêm ở chỗ cài mặc định
+const nsis = ['makensis', ...[process.env['ProgramFiles(x86)'], process.env.ProgramFiles].filter(Boolean).map((d) => join(d, 'NSIS', 'makensis.exe'))].find((x) => spawnSync(x, ['-VERSION']).status === 0)
+if (nsis) execFileSync(nsis, thamSo(goc), { stdio: 'inherit' })
 else {
   execFileSync('docker', ['build', '-q', '-t', 'so-gon-nsis', '-'], { input: 'FROM debian:stable-slim\nRUN apt-get update -qq && apt-get install -y -qq --no-install-recommends nsis\n', stdio: ['pipe', 'ignore', 'inherit'] })
-  execFileSync('docker', ['run', '--rm', '-u', `${process.getuid()}:${process.getgid()}`, '-v', `${goc}:/project`, 'so-gon-nsis', 'makensis', ...thamSo('/project')], { stdio: 'inherit' })
+  execFileSync('docker', ['run', '--rm', ...(process.getuid ? ['-u', `${process.getuid()}:${process.getgid()}`] : []), '-v', `${goc}:/project`, 'so-gon-nsis', 'makensis', ...thamSo('/project')], { stdio: 'inherit' })
 }
 rmSync(tam, { recursive: true, force: true })
+cpSync(join(goc, 'may-tinh/HUONG-DAN.txt'), join(ra, 'HUONG-DAN.txt'))
 const file = join(ra, `SoGon-CaiDat-${version}.exe`)
 console.log(`Xong: ${file} (${(statSync(file).size / 1048576).toFixed(1)} MB)`)

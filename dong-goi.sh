@@ -3,4 +3,3 @@
 set -e
 cd "$(dirname "$0")"
 npm run dong-goi
-cp may-tinh/HUONG-DAN.txt phat-hanh/HUONG-DAN.txt

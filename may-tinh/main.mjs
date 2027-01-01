@@ -3,11 +3,12 @@ import { createHash } from 'node:crypto'
 import { appendFileSync, existsSync, mkdirSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
-import net from 'node:net'
 import { homedir } from 'node:os'
 import { extname, join, normalize, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Worker } from 'node:worker_threads'
+import { giuOng, nhan } from './ong.mjs'
+import { thuMucDocuments } from './thu-muc.mjs'
 import { moThuMuc, moTrinhDuyet } from './trinh-duyet.mjs'
 
 const goc = fileURLToPath(new URL('..', import.meta.url)), web = join(goc, 'dist'), win = process.platform === 'win32'
@@ -18,17 +19,8 @@ const ghiLoi = (m) => { try { appendFileSync(join(duLieu, 'loi.txt'), `${new Dat
 process.on('uncaughtException', (e) => ghiLoi('Lỗi: ' + e.stack))
 process.on('unhandledRejection', (e) => ghiLoi('Lỗi: ' + (e?.stack ?? e)))
 
-/** Thư mục Documents thật: OneDrive hoặc người dùng có thể đã chuyển nó đi chỗ khác, nên phải hỏi Windows. */
-async function thuMucDocuments() {
-  if (!win) return join(homedir(), 'Documents')
-  const { execFile } = await import('node:child_process')
-  const ra = await new Promise((ok) => execFile('reg.exe', ['query', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\User Shell Folders', '/v', 'Personal'], { windowsHide: true, timeout: 5000, encoding: 'buffer' }, (_e, o) => ok(o?.toString('utf8') ?? '')))
-  const d = /REG_\w+\s+(.+?)\r?\n/.exec(ra)?.[1]?.replace(/%([^%]+)%/g, (_, k) => process.env[k] ?? '')
-  // Tên có dấu có thể bị bảng mã của dòng lệnh làm sai: thư mục không có thật thì dùng chỗ mặc định
-  return d && /^[a-z]:\\/i.test(d) && existsSync(d) ? d : join(homedir(), 'Documents')
-}
-
 const CHO_NGAM = Number(process.env.SO_GON_CHO_NGAM ?? 180_000)
+const TOI_DA_CUA_SO = 4 // mỗi cửa sổ giữ một kết nối, trình duyệt chỉ cho 6 kết nối tới một địa chỉ: mở nữa là trang treo
 const ketNoi = new Set()
 let cong, soLanNoi = 0, trinhDuyet = null, lanCuoiCoNguoi = Date.now(), chuaAiVao = true, dangThoat = false, xongDong, sanPhucVu
 const phucVu = new Promise((r) => { sanPhucVu = r })
@@ -36,14 +28,6 @@ const phucVu = new Promise((r) => { sanPhucVu = r })
 // ----- Chỉ một bản được mở sổ. Ống này tự mất khi chương trình tắt, kể cả tắt ngang. -----
 const ma = createHash('sha256').update(duLieu.toLowerCase()).digest('hex').slice(0, 16)
 const ong = win ? `\\\\.\\pipe\\so-gon-${ma}` : `\0so-gon-${ma}`
-const nhan = (loi) => new Promise((ok) => {
-  const c = net.connect(ong, () => c.end(loi)); let tra = ''
-  c.on('data', (d) => { tra += d }); c.on('close', () => ok(tra)); c.on('error', () => ok(null)); c.setTimeout(30_000, () => c.destroy())
-})
-const giuOng = () => new Promise((ok) => {
-  const s = net.createServer({ allowHalfOpen: true }, (c) => { let x = ''; c.on('data', (d) => { x += d }); c.on('end', async () => c.end(await nghe(x))); c.on('error', () => {}) })
-  s.once('error', () => ok(false)); s.listen(ong, () => ok(true))
-})
 async function nghe(x) {
   await phucVu
   if (dangThoat) return 'dang-dong'
@@ -51,14 +35,17 @@ async function nghe(x) {
   void hienCuaSo(); return 'ok'
 }
 
-if (process.argv.includes('--thoat')) process.exit((await nhan('thoat')) === 'dang-mo' ? 1 : 0) // trình cài đặt gọi trước khi chép đè
-for (let lan = 0; !(await giuOng()); lan++) {
-  if ((await nhan('mo')) === 'ok' || lan > 60) process.exit(0)
+if (process.argv.includes('--thoat')) process.exit((await nhan(ong, 'thoat')) === 'dang-mo' ? 1 : 0) // trình cài đặt gọi trước khi chép đè
+for (let lan = 0; !(await giuOng(ong, nghe)); lan++) {
+  if ((await nhan(ong, 'mo')) === 'ok' || lan > 60) process.exit(0)
   await new Promise((r) => setTimeout(r, 500)) // bản trước đang đóng dở: đợi nó xong rồi mở
 }
 
 // ----- Database -----
-const saoLuu = [rieng ? join(rieng, 'sao-luu') : join(await thuMucDocuments(), 'Sổ Gọn', 'Sao lưu tự động'), join(duLieu, 'sao-luu')]
+const trongDocuments = (d) => join(d, 'Sổ Gọn', 'Sao lưu tự động')
+// Bản 1.2.1 trở về trước để nhầm vào chỗ mặc định khi tên thư mục Documents có dấu: vẫn tìm ở đó để khôi phục được
+const choCu = trongDocuments(join(homedir(), 'Documents'))
+const saoLuu = [...new Set([rieng ? join(rieng, 'sao-luu') : trongDocuments(await thuMucDocuments()), join(duLieu, 'sao-luu'), ...(!rieng && existsSync(choCu) ? [choCu] : [])])]
 let tinhTrang = { ma: 'dang-mo' }, luong, stt = 0, soLanHong = 0
 const doi = new Map()
 function chaySo() {
@@ -125,7 +112,16 @@ for (cong of [47686, 47687, 47711, 38686, 28686, 0]) {
 }
 cong = may.address().port
 
-async function hienCuaSo() {
+/** Bấm biểu tượng liên tiếp lúc cửa sổ còn đang mở ra thì chỉ tính là một lần. */
+let dangHien = null, lucHien = 0
+function hienCuaSo() {
+  if (dangHien && Date.now() - lucHien < 15_000) return dangHien
+  lucHien = Date.now()
+  const p = moCuaSo().finally(() => { if (dangHien === p) dangHien = null })
+  return (dangHien = p)
+}
+async function moCuaSo() {
+  if (ketNoi.size >= TOI_DA_CUA_SO) return
   const p = await moTrinhDuyet(`http://127.0.0.1:${cong}/`, join(duLieu, 'trinh-duyet'), () => soLanNoi, ghiLoi)
   if (trinhDuyet || !p) return
   if (p.exitCode !== null) { lanCuoiCoNguoi = Date.now(); return }
